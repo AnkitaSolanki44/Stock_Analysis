@@ -1,0 +1,92 @@
+/*Create Database */
+
+create database stock_analysis;
+use stock_analysis;
+
+/*Create Table*/
+create table stocks(
+	id int auto_increment primary key,
+    company_name varchar(100),
+    stock_symbol varchar(10),
+    sector varchar(10),
+    open_price float,
+    close_price float,
+    high_price float,
+    low_price float,
+    volume bigint,
+    trade_date date
+);
+
+
+/*insert data*/
+INSERT INTO stocks (company_name, stock_symbol, sector, open_price, close_price, high_price, low_price, volume, trade_date)
+values
+('Apple Inc.', 'AAPL', 'Technology', 180.5, 185.3, 186.2, 179.8, 1200000, '2024-01-15'),
+('Apple Inc.', 'AAPL', 'Technology', 185.3, 183.9, 186.5, 182.4, 980000, '2024-02-15'),
+('Apple Inc.', 'AAPL', 'Technology', 183.9, 190.5, 191.2, 183.4, 1500000, '2024-03-15'),
+('Microsoft Corp.', 'MSFT', 'Technology', 330.2, 332.8, 335.0, 329.5, 890000, '2024-01-10'),
+('Microsoft Corp.', 'MSFT', 'Technology', 332.8, 340.4, 342.0, 332.1, 960000, '2024-02-10'),
+('Microsoft Corp.', 'MSFT', 'Technology', 340.4, 335.2, 341.2, 333.0, 910000, '2024-03-10'),
+('Tesla Inc.', 'TSLA', 'Automobile', 245.6, 260.1, 262.3, 244.8, 2400000, '2024-01-05'),
+('Tesla Inc.', 'TSLA', 'Automobile', 260.1, 255.0, 261.4, 254.6, 1800000, '2024-02-05'),
+('Tesla Inc.', 'TSLA', 'Automobile', 255.0, 270.5, 271.6, 253.8, 2200000, '2024-03-05'),
+
+('Amazon.com Inc.', 'AMZN', 'E-Commerce', 135.0, 142.5, 143.2, 134.1, 1700000, '2024-01-20'),
+('Amazon.com Inc.', 'AMZN', 'E-Commerce', 142.5, 140.8, 143.5, 139.9, 1600000, '2024-02-20'),
+('Amazon.com Inc.', 'AMZN', 'E-Commerce', 140.8, 145.2, 146.0, 140.5, 1750000, '2024-03-20'),
+('Reliance Industries', 'RELI', 'Energy', 2550.0, 2578.3, 2590.0, 2548.5, 1300000, '2024-01-25'),
+('Reliance Industries', 'RELI', 'Energy', 2578.3, 2610.7, 2625.4, 2575.0, 1400000, '2024-02-25'),
+('Reliance Industries', 'RELI', 'Energy', 2610.7, 2605.5, 2620.2, 2590.4, 1200000, '2024-03-25'),
+('HDFC Bank', 'HDFCB', 'Banking', 1500.5, 1518.0, 1520.3, 1499.1, 950000, '2024-01-30'),
+('HDFC Bank', 'HDFCB', 'Banking', 1518.0, 1532.6, 1538.9, 1515.0, 870000, '2024-02-28'),
+('HDFC Bank', 'HDFCB', 'Banking', 1532.6, 1550.1, 1558.4, 1530.2, 910000, '2024-03-30');
+
+/*how many records are in the dataset*/
+select count(*) as total_records from stocks;
+
+
+select * from stocks;
+
+/*find duplicates*/
+select company_name,stock_symbol,trade_date,count(*) from stocks group by company_name,stock_symbol,trade_date having count(*)>1;
+
+set sql_safe_updates=0;
+
+/*remove duplicates*/
+delete s1 from stocks s1
+inner join  stocks s2
+where s1.id>s2.id 
+and s1.company_name=s2.company_name
+and s1.stock_symbol=s2.stock_symbol
+and s1.trade_date=s2.trade_date;
+
+/*check there are in any null values in the dataset*/
+select 
+sum(case when company_name is null then 1 else 0 end)as null_company_name,
+sum(case when stock_symbol is null then 1 else 0 end)as null_stock_symbol,
+sum(case when open_price is null then 1 else 0 end)as null_open_price,
+sum(case when close_price is null then 1 else 0 end)as null_close_price,
+sum(case when trade_date is null then 1 else 0 end)as null_trade_date
+from stocks;
+
+select * from stocks;
+
+/*find total trading volume per company*/
+select company_name,sum(volume) as total_volume from stocks group by company_name order by total_volume desc;
+
+/*Find the average closing price for each sector*/
+select sector,round(avg(close_price),2) as avg_close_price from stocks group by sector;
+
+/*find the top 10 companies with the highest average closing price*/
+select company_name,round(avg(close_price),4) as highest_closing_price from stocks group by company_name order by highest_closing_price desc limit 10;
+
+
+/*in which year were the most stocks traded(highest volume)*/
+select year(trade_date),sum(volume) as high_volume  from stocks group by trade_date order by high_volume desc;
+
+
+/*Show all the stocks traded in the year 2020.*/
+select * from stocks where year(trade_date)=2020; 
+
+/*calculate daily returns for each stock*/
+select stock_symbol,trade_date,round(((close_price-open_price)/open_price)*100,2) as daily_returns from stocks order by daily_returns desc ;
